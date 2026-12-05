@@ -1,0 +1,9 @@
+# Local snapshots and packaged builds
+/backups/
+/dist/
+*.exe
+*.zip
+
+# Windows Explorer files
+Desktop.ini
+Thumbs.db
