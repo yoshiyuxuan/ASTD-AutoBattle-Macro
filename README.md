@@ -7,16 +7,17 @@ A Windows AutoHotkey v2 macro for the built-in Auto Battle controls in Roblox Al
 1. Install [AutoHotkey v2](https://www.autohotkey.com/download/).
 2. Download or clone this repository. If you downloaded a ZIP, extract it so that `images/` is next to `ASTDautobattle.ahk`.
 3. Open the desktop Roblox player on your primary display. The bundled image templates and fixed click positions are calibrated for a 1920 × 1080 layout. Use fullscreen at that resolution as a starting point.
-4. Run `ASTDautobattle.ahk`. Choose a difficulty, a results action, and whether to set 3× speed. Focus Roblox and press **F1** when the match setup controls are visible.
+4. Run `ASTDautobattle.ahk`. Choose a difficulty, a results action, and whether to set 3× speed. When the match setup controls are visible, click **Start** in the macro window to bring Roblox forward and begin. You can also press **F1** from Roblox.
 
 | Control | Action |
 | --- | --- |
-| **F1** or **Start** | Starts the macro or requests a fresh Auto Battle check while it is running. |
-| **F2** or **Stop** | Stops automation. Press **F1** to resume. |
+| **Start** | Brings Roblox forward and starts the macro or requests a fresh Auto Battle check. |
+| **F1** | Starts the macro or requests a fresh Auto Battle check from Roblox. |
+| **F2** or **Stop** | Stops automation. Click **Start** or press **F1** from Roblox to resume. |
 | **F3** | Copies the mouse's screen coordinates and pixel color to the clipboard. |
 | Close the control window | Exits the macro. |
 
-Regular, Play Next, and automatic 3× speed are selected by default. The macro waits while Roblox is in the background. It checks for the wave indicator before voting or pressing the in-game Start button, then waits for the results screen to re-arm setup.
+Regular, Play Next, and automatic 3× speed are selected by default. The macro waits while Roblox is in the background. Once Auto Battle is on, the macro waits two seconds and clicks the in-game Start position at (962, 279). It presses Start once per match and re-arms on the results screen.
 
 ## Troubleshooting
 

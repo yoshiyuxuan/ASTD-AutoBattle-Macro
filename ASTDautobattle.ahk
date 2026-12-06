@@ -11,15 +11,13 @@ settings := {
     autoBattle: [360, 852],
     regular: [874, 160],
     extreme: [1022, 160],
-    gameStart: [946, 285],
+    gameStart: [962, 279],
     confirm: [1074, 582],
     confirmGreen: [1000, 600],
     cancelGray: [760, 565],
     speed: [264, 972],
     speedColor: 0xB2FF23,
     speedColorTolerance: 20,
-    wave: [913, 69],
-    waveColor: 0xE89E1D,
     completion: [937, 520],
     completionColor: 0x008EFE,
     replay: [992, 764],
@@ -45,7 +43,6 @@ templates := {
     confirm: "*35 " imageDir "autoplay_prompt.png",
     confirmLeft: "*35 " imageDir "autoplay_prompt_left.png",
     confirmRight: "*35 " imageDir "autoplay_prompt_right.png",
-    gameStart: "*40 " imageDir "game_start.png",
     playNext: "*TransFF00FF *40 " imageDir "play_next_edges.png",
     replay: "*40 " imageDir "replay_label.png"
 }
@@ -58,7 +55,6 @@ state := {
     mouseDown: false,
     autoRecheck: false,
     resultsVisible: false,
-    matchStarted: false,
     difficultyVoted: false,
     startClicked: false,
     autoBattleHandled: false,
@@ -92,7 +88,7 @@ manageSpeed.OnEvent("Click", (*) => SetSpeedStatus(manageSpeed.Value ? "UNKNOWN"
 
 startButton := mainGui.AddButton("w115 h35", "Start (F1)")
 stopButton := mainGui.AddButton("x+20 w115 h35", "Stop (F2)")
-startButton.OnEvent("Click", StartProgram)
+startButton.OnEvent("Click", StartFromGui)
 stopButton.OnEvent("Click", StopProgram)
 mainGui.OnEvent("Close", (*) => ExitApp())
 OnExit((*) => ReleaseGameClick())
@@ -104,6 +100,13 @@ mainGui.Show("x" (workLeft + 12) " y" (workTop + 12) " w275")
 F1::StartProgram()
 F2::StopProgram()
 F3::CopyMousePixel()
+
+StartFromGui(*) {
+    global settings
+    StartProgram()
+    ; The timer waits if Roblox is closed or Windows can't activate it.
+    try WinActivate(settings.gameWindow)
+}
 
 StartProgram(*) {
     global state, settings, programLabel
@@ -168,7 +171,6 @@ RunAutoBattle(tick) {
         return
     }
 
-    LockMatchSetup()
     if state.autoRecheck && state.confirmPending && state.confirmAttempts >= settings.confirmAttempts {
         state.confirmPending := false
     }
@@ -190,7 +192,7 @@ RunAutoBattle(tick) {
         }
         if autoBattle = "ON" {
             state.autoBattleHandled := true
-        } else if !state.matchStarted {
+        } else if !state.startClicked {
             return
         }
     } else {
@@ -201,7 +203,7 @@ RunAutoBattle(tick) {
     if !CanRun(tick) {
         return
     }
-    if !state.matchStarted && FindGameStart(&x, &y) && GetAutoBattleState() = "ON" {
+    if !state.startClicked && state.autoBattleHandled {
         TryStartMatch(tick)
         return
     }
@@ -220,7 +222,6 @@ HandleResults(tick) {
     }
     if !state.resultsVisible {
         state.resultsVisible := true
-        state.matchStarted := false
         state.difficultyVoted := false
         state.startClicked := false
         state.autoBattleHandled := false
@@ -239,17 +240,9 @@ HandleResults(tick) {
     return true
 }
 
-LockMatchSetup() {
-    global settings, state
-    if !state.matchStarted && PixelGetColor(settings.wave*) = settings.waveColor {
-        state.matchStarted := true
-    }
-    return state.matchStarted
-}
-
 VoteForDifficulty(tick) {
     global settings, state, difficultyChoice
-    if state.difficultyVoted || !CanRun(tick) || LockMatchSetup() {
+    if state.difficultyVoted || state.startClicked || !CanRun(tick) {
         return
     }
     vote := difficultyChoice.Text = "Extreme" ? settings.extreme : settings.regular
@@ -268,7 +261,6 @@ EnableAutoBattle(tick) {
     if !CanRun(tick) {
         return
     }
-    LockMatchSetup()
     if GetAutoBattleState(&x, &y) = "OFF" && GameClick(tick, x, y, settings.setupHoldMs) {
         BeginConfirmation()
         if CanRun(tick) {
@@ -287,7 +279,7 @@ BeginConfirmation() {
 
 HandleAutoPlayConfirm(tick) {
     global settings, state
-    checkFixedPosition := state.confirmPending || (!state.startClicked && !state.matchStarted)
+    checkFixedPosition := state.confirmPending || !state.startClicked
     visible := FindAutoPlayConfirm(&x, &y, checkFixedPosition)
     if !state.confirmPending {
         if !visible {
@@ -358,35 +350,14 @@ ConfirmColorsMatch() {
     return red > 70 && red < 220 && Abs(red - green) < 25 && Abs(red - blue) < 25
 }
 
-FindGameStart(&x, &y) {
-    global settings, templates
-    centerX := settings.gameStart[1]
-    centerY := settings.gameStart[2]
-    if PixelGetColor(centerX, centerY) = 0xBDBDBD {
-        ReadColorChannels(PixelGetColor(centerX - 65, centerY), &red, &green, &blue)
-        if green > 150 && green - red > 45 && green - blue > 45 {
-            x := centerX
-            y := centerY
-            return true
-        }
-    }
-    if ImageSearch(&left, &top, centerX - 80, centerY - 30, centerX + 80, centerY + 30, templates.gameStart) {
-        x := left + 27
-        y := top + 9
-        return true
-    }
-    return false
-}
-
 TryStartMatch(tick) {
     global settings, state
+    SetAutoStatus("ON - WAITING TO PRESS START")
     Sleep settings.beforeStartMs
-    if !CanRun(tick) || LockMatchSetup() || PixelGetColor(settings.completion*) = settings.completionColor {
+    if !CanRun(tick) || PixelGetColor(settings.completion*) = settings.completionColor {
         return
     }
-    if FindGameStart(&x, &y) && GetAutoBattleState() = "ON" {
-        state.startClicked := GameClick(tick, x, y, settings.dialogHoldMs) || state.startClicked
-    }
+    state.startClicked := GameClick(tick, settings.gameStart[1], settings.gameStart[2], settings.dialogHoldMs)
 }
 
 FindReplay(&x, &y) {
@@ -449,7 +420,7 @@ GetAutoBattleState(&buttonX?, &buttonY?) {
     if ImageSearch(&left, &top, 0, A_ScreenHeight // 2, A_ScreenWidth // 2, A_ScreenHeight - 1, templates.autoBattle) {
         buttonX := left + 242
         buttonY := top + 14
-    } else if state.matchStarted {
+    } else if state.startClicked {
         ; A selected unit can show a red Sell button at the original position.
         return "UNKNOWN"
     } else {
