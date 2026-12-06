@@ -9,6 +9,8 @@ A Windows AutoHotkey v2 macro for the built-in Auto Battle controls in Roblox Al
 3. Open the desktop Roblox player on your primary display. The bundled image templates and fixed click positions are calibrated for a 1920 × 1080 layout. Use fullscreen at that resolution as a starting point.
 4. Run `ASTDautobattle.ahk`. Choose a difficulty, a results action, and whether to set 3× speed. When the match setup controls are visible, click **Start** in the macro window to bring Roblox forward and begin. You can also press **F1** from Roblox.
 
+RECOMMENDED LOADOUT: MAY (AST), MUSE. 
+
 | Control | Action |
 | --- | --- |
 | **Start** | Brings Roblox forward and starts the macro or requests a fresh Auto Battle check. |
