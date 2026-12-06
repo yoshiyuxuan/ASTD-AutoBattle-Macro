@@ -19,7 +19,7 @@ RECOMMENDED LOADOUT: MAY (AST), MUSE.
 | **F3** | Copies the mouse's screen coordinates and pixel color to the clipboard. |
 | Close the control window | Exits the macro. |
 
-Regular, Play Next, and automatic 3× speed are selected by default. The macro waits while Roblox is in the background. Once Auto Battle is on, the macro waits two seconds and clicks the in-game Start position at (962, 279). It presses Start once per match and re-arms on the results screen.
+Regular, Play Next, and automatic 3× speed are selected by default. The macro waits while Roblox is in the background. Once Auto Battle is on, the macro waits two seconds and clicks the in-game start button. It presses Start once per match and re-arms on the results screen.
 
 ## Troubleshooting
 
